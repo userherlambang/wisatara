@@ -1,4 +1,5 @@
-name: Deploy ChargePattern
+
+name: Deploy WISATARA
 
 on:
   push:
@@ -13,13 +14,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deploy to InfinityFree
+      - name: Deploy WISATARA to InfinityFree
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: /daming/
+          server-dir: /
           local-dir: ./
           exclude: |
             **/.git*

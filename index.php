@@ -38,9 +38,10 @@ foreach ($trends as $t) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Leaflet & Styles -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <!-- MapLibre GL JS & Styles -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="" />
   <link rel="stylesheet" href="assets/css/wisatara.css" />
+  <link rel="stylesheet" href="assets/css/peta-maplibre.css" />
 </head>
 <body>
   <?php require __DIR__ . '/includes/navbar.php'; ?>
@@ -211,19 +212,8 @@ foreach ($trends as $t) {
           </div>
         </div>
 
-        <div class="map-stage gs-reveal-up">
-          <div id="indonesia-map" role="region" aria-label="Peta interaktif pantai Indonesia"></div>
-          <div class="map-legend">
-            <div class="map-legend__row">
-              <span class="legend-item"><span class="legend-dot" style="background:var(--pos)"></span> Positif</span>
-              <span class="legend-item"><span class="legend-dot" style="background:var(--neu)"></span> Netral</span>
-              <span class="legend-item"><span class="legend-dot" style="background:var(--neg)"></span> Negatif</span>
-              <span class="legend-item"><span class="legend-dot" style="background:var(--ocean)"></span> Split</span>
-            </div>
-            <p class="map-legend__note">
-              Ukuran titik mencerminkan volume ulasan. Posisi pantai dipetakan ke zona pesisir provinsi dari metadata dataset (koordinat GPS mentah tidak tersedia pada sumber Excel).
-            </p>
-          </div>
+        <div class="gs-reveal-up">
+          <?php require __DIR__ . '/includes/peta_map_component.php'; ?>
         </div>
 
         <div class="section-page-cta">
@@ -704,13 +694,14 @@ foreach ($trends as $t) {
   <script id="wisatara-bootstrap" type="application/json"><?= json_encode($dashboardData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 
   <!-- Libraries -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js"></script>
   <script src="assets/js/wisatara-nav.js"></script>
   <script src="assets/js/wisatara-ai.js"></script>
+  <script src="assets/js/peta-maplibre.js"></script>
   <script src="assets/js/wisatara.js"></script>
 </body>
 </html>

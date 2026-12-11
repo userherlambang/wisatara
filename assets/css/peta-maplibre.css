@@ -1,0 +1,433 @@
+/* ==========================================================================
+   WISATARA — Isolated MapLibre GL JS Styles (Prefix: .peta-*)
+   Never modifies global navbar, typography, or layout styles.
+   ========================================================================== */
+
+.peta-wrapper {
+  position: relative;
+  width: 100%;
+  height: clamp(500px, 68vh, 660px);
+  border-radius: 26px;
+  overflow: hidden;
+  border: 1px solid rgba(23, 59, 77, 0.11);
+  box-shadow: 0 18px 48px rgba(23, 59, 77, 0.09);
+  background: #E8F3F5;
+}
+
+.peta-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* Floating Left Sidebar */
+.peta-sidebar {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  bottom: 14px;
+  width: 345px;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(23, 59, 77, 0.1);
+  border-radius: 20px;
+  box-shadow: 0 16px 40px rgba(23, 59, 77, 0.14);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.peta-sidebar-head {
+  padding: 0.95rem 1rem 0.75rem;
+  border-bottom: 1px solid rgba(23, 59, 77, 0.08);
+  background: rgba(248, 250, 247, 0.85);
+}
+
+.peta-sidebar-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.65rem;
+}
+
+.peta-sidebar-title {
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #173B4D;
+  margin: 0;
+}
+
+.peta-sidebar-close {
+  display: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(23, 59, 77, 0.12);
+  background: #FFFFFF;
+  color: #173B4D;
+  place-items: center;
+  cursor: pointer;
+}
+
+.peta-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.65rem;
+}
+
+.peta-search-icon {
+  position: absolute;
+  left: 0.78rem;
+  width: 15px;
+  height: 15px;
+  color: #738D9B;
+  pointer-events: none;
+}
+
+.peta-search-input {
+  width: 100%;
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid rgba(23, 59, 77, 0.12);
+  background: #FFFFFF;
+  color: #173B4D;
+  font-size: 0.83rem;
+  font-weight: 500;
+  padding: 0 0.85rem 0 2.25rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.peta-search-input:focus {
+  border-color: #147D91;
+  box-shadow: 0 0 0 3px rgba(20, 125, 145, 0.12);
+}
+
+.peta-filters {
+  display: flex;
+  gap: 0.38rem;
+  flex-wrap: wrap;
+}
+
+.peta-filter-btn {
+  border: 1px solid rgba(23, 59, 77, 0.12);
+  background: #FFFFFF;
+  color: #4E6B7A;
+  border-radius: 999px;
+  padding: 0.34rem 0.68rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: all 0.2s ease;
+}
+
+.peta-filter-btn:hover {
+  border-color: #36B8AD;
+  color: #147D91;
+}
+
+.peta-filter-btn.is-active {
+  background: #147D91;
+  border-color: #147D91;
+  color: #FFFFFF;
+}
+
+.peta-filter-count {
+  font-size: 0.69rem;
+  opacity: 0.88;
+}
+
+/* Scrollable Places List */
+.peta-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.peta-cat-group-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #147D91;
+  padding: 0.2rem 0.25rem 0;
+}
+
+.peta-item {
+  background: #FFFFFF;
+  border: 1px solid rgba(23, 59, 77, 0.09);
+  border-radius: 14px;
+  padding: 0.65rem;
+  display: grid;
+  grid-template-columns: 68px 1fr;
+  gap: 0.7rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.peta-item:hover,
+.peta-item.is-selected {
+  border-color: #147D91;
+  box-shadow: 0 8px 20px rgba(20, 125, 145, 0.12);
+  transform: translateY(-1px);
+}
+
+.peta-item-img {
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #EEF7F5;
+}
+
+.peta-item-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.32rem;
+}
+
+.peta-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.peta-item-name {
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #173B4D;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.peta-item-tag {
+  flex-shrink: 0;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: #EEF7F5;
+  color: #147D91;
+}
+
+.peta-item-desc {
+  font-size: 0.74rem;
+  color: #4E6B7A;
+  line-height: 1.38;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.peta-actions {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+}
+
+.peta-act-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.28rem 0.4rem;
+  border-radius: 8px;
+  border: 1px solid rgba(23, 59, 77, 0.11);
+  background: #F8FAF7;
+  color: #173B4D;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.peta-act-btn:hover {
+  background: #147D91;
+  border-color: #147D91;
+  color: #FFFFFF;
+}
+
+.peta-act-btn--primary {
+  background: rgba(20, 125, 145, 0.1);
+  border-color: rgba(20, 125, 145, 0.22);
+  color: #147D91;
+}
+
+/* Basemap Switcher & Top Controls */
+.peta-basemap-switch {
+  position: absolute;
+  top: 14px;
+  right: 54px;
+  z-index: 9;
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  padding: 0.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(23, 59, 77, 0.12);
+  box-shadow: 0 8px 22px rgba(23, 59, 77, 0.12);
+  gap: 0.2rem;
+}
+
+.peta-basemap-btn {
+  border: none;
+  background: transparent;
+  color: #4E6B7A;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.36rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.peta-basemap-btn.is-active {
+  background: #147D91;
+  color: #FFFFFF;
+}
+
+/* Floating Legend at Bottom-Right */
+.peta-legend {
+  position: absolute;
+  right: 14px;
+  bottom: 34px;
+  z-index: 8;
+  background: rgba(255, 255, 255, 0.93);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(23, 59, 77, 0.1);
+  border-radius: 12px;
+  padding: 0.55rem 0.75rem;
+  box-shadow: 0 8px 22px rgba(23, 59, 77, 0.1);
+  font-size: 0.72rem;
+  color: #173B4D;
+  max-width: 290px;
+}
+
+.peta-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-weight: 600;
+}
+
+.peta-legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+/* Mobile Toggle Button */
+.peta-mobile-toggle {
+  display: none;
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 9;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(23, 59, 77, 0.14);
+  background: rgba(255, 255, 255, 0.95);
+  color: #173B4D;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(23, 59, 77, 0.14);
+  cursor: pointer;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* MapLibre Popup Override (Isolated inside .peta-popup) */
+.peta-popup .maplibregl-popup-content {
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 16px 36px rgba(23, 59, 77, 0.18);
+  border: 1px solid rgba(23, 59, 77, 0.1);
+  width: 245px;
+}
+
+.peta-popup-card img {
+  width: 100%;
+  height: 105px;
+  object-fit: cover;
+  display: block;
+}
+
+.peta-popup-body {
+  padding: 0.75rem 0.85rem;
+}
+
+.peta-popup-body h4 {
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #173B4D;
+  margin: 0 0 0.25rem;
+}
+
+.peta-popup-body p {
+  font-size: 0.76rem;
+  color: #4E6B7A;
+  margin: 0 0 0.6rem;
+  line-height: 1.4;
+}
+
+/* Responsive Mobile Rules */
+@media (max-width: 768px) {
+  .peta-wrapper {
+    height: 560px;
+    border-radius: 18px;
+  }
+
+  .peta-mobile-toggle {
+    display: inline-flex;
+  }
+
+  .peta-sidebar {
+    width: min(calc(100% - 20px), 330px);
+    top: 10px;
+    left: 10px;
+    bottom: 10px;
+    transform: translateX(-115%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .peta-sidebar.is-open {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .peta-sidebar-close {
+    display: grid;
+  }
+
+  .peta-basemap-switch {
+    top: 56px;
+    right: 52px;
+  }
+
+  .peta-legend {
+    display: none;
+  }
+}

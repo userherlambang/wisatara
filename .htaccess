@@ -1,0 +1,10 @@
+# Lindungi file sensitif agar tidak dapat diakses langsung lewat browser
+<FilesMatch "^(\.env|\.env\.example|.*\.sql|.*\.xlsx|ai_secrets\.php|db_secrets\.php)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

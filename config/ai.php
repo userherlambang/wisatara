@@ -8,6 +8,8 @@ declare(strict_types=1);
  * Never expose keys to frontend JavaScript.
  */
 
+require_once __DIR__ . '/database.php';
+
 $secretsFile = __DIR__ . '/ai_secrets.php';
 if (is_file($secretsFile)) {
     require_once $secretsFile;

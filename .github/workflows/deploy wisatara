@@ -1,0 +1,47 @@
+
+import os
+
+def php_str(val):
+    return "'" + val.replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+db_host = os.environ.get("DB_HOST", "")
+db_port = os.environ.get("DB_PORT", "")
+db_name = os.environ.get("DB_NAME", "")
+db_user = os.environ.get("DB_USER", "")
+db_pass = os.environ.get("DB_PASS", "")
+
+os.makedirs("config", exist_ok=True)
+
+with open("config/db_secrets.php", "w", encoding="utf-8") as f:
+    f.write("<?php\n")
+
+    if db_host:
+        f.write(f"define('DB_SECRET_HOST', {php_str(db_host)});\n")
+    if db_port:
+        f.write(f"define('DB_SECRET_PORT', {php_str(db_port)});\n")
+    if db_name:
+        f.write(f"define('DB_SECRET_NAME', {php_str(db_name)});\n")
+    if db_user:
+        f.write(f"define('DB_SECRET_USER', {php_str(db_user)});\n")
+    if db_pass:
+        f.write(f"define('DB_SECRET_PASS', {php_str(db_pass)});\n")
+
+ai_prov = os.environ.get("AI_PROVIDER", "gemini")
+ai_model = os.environ.get("AI_MODEL", "gemini-2.5-flash")
+ai_key = os.environ.get("AI_KEY", "")
+
+with open("config/ai_secrets.php", "w", encoding="utf-8") as f:
+    f.write("<?php\n")
+    f.write(f"define('WISATARA_SECRET_PROVIDER', {php_str(ai_prov)});\n")
+    f.write(f"define('WISATARA_SECRET_MODEL', {php_str(ai_model)});\n")
+
+    if ai_key:
+        f.write(f"define('WISATARA_SECRET_KEY', {php_str(ai_key)});\n")
+
+print(
+    f"Secrets check -> DB_HOST:{bool(db_host)} "
+    f"DB_NAME:{bool(db_name)} "
+    f"DB_USER:{bool(db_user)} "
+    f"DB_PASS:{bool(db_pass)} "
+    f"AI_KEY:{bool(ai_key)}"
+)

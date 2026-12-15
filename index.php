@@ -31,6 +31,7 @@ foreach ($trends as $t) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WISATARA — Wisata Nusantara | Eksplorasi &amp; Analitik Pantai Indonesia</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
   <meta name="description" content="Platform eksplorasi dan dashboard analisis sentimen <?= fmtId($ov['total_reviews']) ?> ulasan Google Maps dari <?= fmtId($ov['total_beaches']) ?> pantai di <?= fmtId($ov['total_provinces']) ?> provinsi Indonesia (2013–2025)." />
 
   <!-- Typography -->

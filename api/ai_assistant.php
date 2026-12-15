@@ -50,7 +50,10 @@ if (mb_strlen($userMsg, 'UTF-8') < 2 || mb_strlen($userMsg, 'UTF-8') > 400) {
 $pdo = getDbConnection(true);
 if (!$pdo instanceof PDO) {
     http_response_code(503);
-    echo json_encode(['error' => 'Database MySQL tidak tersedia saat ini.']);
+    echo json_encode([
+        'error' => 'Database MySQL belum terhubung di server hosting. Periksa konfigurasi .env dan pastikan database sudah di-import.',
+        'code'  => 'DB_UNAVAILABLE',
+    ], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -249,19 +252,22 @@ if (WISATARA_AI_ENABLED) {
     $llmReply = null;
     $llmError = null;
 
-    if (WISATARA_AI_PROVIDER === 'openai') {
+    if (!function_exists('curl_init')) {
+        $llmError = 'Ekstensi PHP cURL tidak tersedia di server';
+    } elseif (WISATARA_AI_PROVIDER === 'openai') {
         $ch = curl_init('https://api.openai.com/v1/chat/completions');
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_TIMEOUT => 20,
-            CURLOPT_HTTPHEADER => [
+            CURLOPT_POST           => true,
+            CURLOPT_CONNECTTIMEOUT => 8,
+            CURLOPT_TIMEOUT        => 20,
+            CURLOPT_HTTPHEADER     => [
                 'Content-Type: application/json',
                 'Authorization: Bearer ' . WISATARA_AI_API_KEY,
             ],
             CURLOPT_POSTFIELDS => json_encode([
-                'model' => WISATARA_AI_MODEL ?: 'gpt-4o-mini',
-                'messages' => [
+                'model'       => WISATARA_AI_MODEL ?: 'gpt-4o-mini',
+                'messages'    => [
                     ['role' => 'system', 'content' => $systemInstruction],
                     ['role' => 'user', 'content' => $promptPayload],
                 ],
@@ -269,13 +275,14 @@ if (WISATARA_AI_ENABLED) {
             ]),
         ]);
         $resp = curl_exec($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlErr = curl_error($ch);
         curl_close($ch);
         if ($resp && $code >= 200 && $code < 300) {
             $j = json_decode($resp, true);
             $llmReply = $j['choices'][0]['message']['content'] ?? null;
         } else {
-            $llmError = "API OpenAI HTTP {$code}";
+            $llmError = $code === 0 ? "Koneksi OpenAI gagal ({$curlErr})" : "API OpenAI HTTP {$code}";
         }
     } else {
         $model = WISATARA_AI_MODEL ?: 'gemini-2.5-flash';
@@ -283,23 +290,34 @@ if (WISATARA_AI_ENABLED) {
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_TIMEOUT => 20,
-            CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
-            CURLOPT_POSTFIELDS => json_encode([
+            CURLOPT_POST           => true,
+            CURLOPT_CONNECTTIMEOUT => 8,
+            CURLOPT_TIMEOUT        => 20,
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+            CURLOPT_POSTFIELDS     => json_encode([
                 'systemInstruction' => ['parts' => [['text' => $systemInstruction]]],
-                'contents' => [['parts' => [['text' => $promptPayload]]]],
-                'generationConfig' => ['temperature' => 0.25],
+                'contents'          => [['parts' => [['text' => $promptPayload]]]],
+                'generationConfig'  => ['temperature' => 0.25],
             ]),
         ]);
         $resp = curl_exec($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlErr = curl_error($ch);
         curl_close($ch);
         if ($resp && $code >= 200 && $code < 300) {
             $j = json_decode($resp, true);
             $llmReply = $j['candidates'][0]['content']['parts'][0]['text'] ?? null;
+            if (!$llmReply) {
+                $llmError = 'Respons Gemini tidak berisi teks jawaban';
+            }
+        } elseif ($code === 400 || $code === 401 || $code === 403) {
+            $llmError = "API Key Gemini tidak valid atau akses ditolak (HTTP {$code})";
+        } elseif ($code === 429) {
+            $llmError = 'Kuota atau rate limit Gemini API tercapai (HTTP 429)';
+        } elseif ($code === 0) {
+            $llmError = "Koneksi ke Gemini API gagal/timeout ({$curlErr})";
         } else {
-            $llmError = "API Gemini HTTP {$code}";
+            $llmError = "Gemini API error HTTP {$code}";
         }
     }
 

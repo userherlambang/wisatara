@@ -115,11 +115,20 @@
           context: window.WISATARA_CONTEXT || {},
         }),
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data = null;
+      try {
+        data = JSON.parse(rawText);
+      } catch (_) {
+        data = null;
+      }
       typingNode.remove();
 
-      if (!res.ok || data.error) {
-        appendMessage('bot', `<p style="color:var(--neg);">${esc(data.error || 'Terjadi kesalahan saat memproses pertanyaan.')}</p>`);
+      if (!res.ok || !data || data.error) {
+        const errMsg = (data && data.error)
+          ? data.error
+          : `Server AI mengembalikan status HTTP ${res.status}. Pastikan database MySQL sudah terhubung.`;
+        appendMessage('bot', `<p style="color:var(--neg);">${esc(errMsg)}</p>`);
       } else {
         if (statusText && data.mode_label) {
           statusText.textContent = data.mode_label;

@@ -13,6 +13,7 @@ $beaches = $dashboardData['beaches'];
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Review Insights — WISATARA</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -153,91 +154,121 @@ $beaches = $dashboardData['beaches'];
         year_to: yTo,
       });
 
-      const res = await fetch(`api/analytics_data.php?${qs.toString()}`);
-      const d = await res.json();
-      const topics = d.topics || [];
+      const statusBadge = document.getElementById('in-status-badge');
+      try {
+        const res = await fetch(`api/analytics_data.php?${qs.toString()}`);
+        const rawText = await res.text();
+        let d = null;
+        try {
+          d = JSON.parse(rawText);
+        } catch (_) {
+          d = null;
+        }
 
-      const totalMentions = topics.reduce((s, t) => s + t.total_mentions, 0);
-      document.getElementById('in-kpi-reviews').textContent = fmtInt(d.overview.total_reviews);
-      document.getElementById('in-kpi-mentions').textContent = fmtInt(totalMentions);
+        if (!res.ok || !d || typeof d !== 'object' || !d.overview) {
+          const errMsg = (d && d.error) ? d.error : `Gagal memuat data analitik (HTTP ${res.status}).`;
+          if (statusBadge) statusBadge.textContent = 'Database Belum Terhubung';
+          document.getElementById('in-kpi-reviews').textContent = '-';
+          document.getElementById('in-kpi-mentions').textContent = '-';
+          document.getElementById('in-kpi-praised').textContent = '-';
+          document.getElementById('in-kpi-praised-sub').textContent = 'Data tidak tersedia';
+          document.getElementById('in-kpi-complained').textContent = '-';
+          document.getElementById('in-kpi-complained-sub').textContent = 'Data tidak tersedia';
+          if (topicChart) {
+            topicChart.destroy();
+            topicChart = null;
+          }
+          gridEl.innerHTML = `<div style="grid-column:1/-1;background:#fff;border:1px solid rgba(230,107,100,0.35);border-radius:18px;padding:1.5rem;color:#B43E38;"><strong>Gagal memuat Review Insights:</strong> ${esc(errMsg)}</div>`;
+          return;
+        }
 
-      const nonEmpty = topics.filter((t) => t.total_mentions > 0);
-      if (nonEmpty.length > 0) {
-        const best = [...nonEmpty].sort((a, b) => b.pos_pct - a.pos_pct || b.pos_count - a.pos_count)[0];
-        const worst = [...nonEmpty].sort((a, b) => b.neg_pct - a.neg_pct || b.neg_count - a.neg_count)[0];
-        document.getElementById('in-kpi-praised').textContent = best.title;
-        document.getElementById('in-kpi-praised-sub').textContent = `${best.pos_pct}% positif (${fmtInt(best.pos_count)} ulasan)`;
-        document.getElementById('in-kpi-complained').textContent = worst.title;
-        document.getElementById('in-kpi-complained-sub').textContent = `${worst.neg_pct}% negatif (${fmtInt(worst.neg_count)} ulasan)`;
-      } else {
-        document.getElementById('in-kpi-praised').textContent = '-';
-        document.getElementById('in-kpi-praised-sub').textContent = 'Belum ada sebutan topik';
-        document.getElementById('in-kpi-complained').textContent = '-';
-        document.getElementById('in-kpi-complained-sub').textContent = 'Belum ada sebutan topik';
-      }
+        if (statusBadge) statusBadge.textContent = '4 Pilar Pengalaman';
+        const topics = Array.isArray(d.topics) ? d.topics : [];
+        const totalMentions = topics.reduce((s, t) => s + Number(t.total_mentions || 0), 0);
+        document.getElementById('in-kpi-reviews').textContent = fmtInt(d.overview.total_reviews ?? 0);
+        document.getElementById('in-kpi-mentions').textContent = fmtInt(totalMentions);
 
-      if (topicChart) topicChart.destroy();
-      topicChart = new Chart(document.getElementById('in-chart-topics'), {
-        type: 'bar',
-        data: {
-          labels: topics.map((t) => t.title),
-          datasets: [
-            { label: 'Positif', data: topics.map((t) => t.pos_count), backgroundColor: '#27AE75', borderRadius: 6 },
-            { label: 'Netral', data: topics.map((t) => t.neu_count), backgroundColor: '#E6A23C', borderRadius: 6 },
-            { label: 'Negatif', data: topics.map((t) => t.neg_count), backgroundColor: '#E66B64', borderRadius: 6 },
-          ],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: 'top', labels: { usePointStyle: true } } },
-          scales: {
-            x: { grid: { display: false } },
-            y: { beginAtZero: true, grid: { color: 'rgba(23, 59, 77, 0.08)' } },
+        const nonEmpty = topics.filter((t) => Number(t.total_mentions || 0) > 0);
+        if (nonEmpty.length > 0) {
+          const best = [...nonEmpty].sort((a, b) => b.pos_pct - a.pos_pct || b.pos_count - a.pos_count)[0];
+          const worst = [...nonEmpty].sort((a, b) => b.neg_pct - a.neg_pct || b.neg_count - a.neg_count)[0];
+          document.getElementById('in-kpi-praised').textContent = best.title;
+          document.getElementById('in-kpi-praised-sub').textContent = `${best.pos_pct}% positif (${fmtInt(best.pos_count)} ulasan)`;
+          document.getElementById('in-kpi-complained').textContent = worst.title;
+          document.getElementById('in-kpi-complained-sub').textContent = `${worst.neg_pct}% negatif (${fmtInt(worst.neg_count)} ulasan)`;
+        } else {
+          document.getElementById('in-kpi-praised').textContent = '-';
+          document.getElementById('in-kpi-praised-sub').textContent = 'Belum ada sebutan topik';
+          document.getElementById('in-kpi-complained').textContent = '-';
+          document.getElementById('in-kpi-complained-sub').textContent = 'Belum ada sebutan topik';
+        }
+
+        if (topicChart) topicChart.destroy();
+        topicChart = new Chart(document.getElementById('in-chart-topics'), {
+          type: 'bar',
+          data: {
+            labels: topics.map((t) => t.title),
+            datasets: [
+              { label: 'Positif', data: topics.map((t) => t.pos_count), backgroundColor: '#27AE75', borderRadius: 6 },
+              { label: 'Netral', data: topics.map((t) => t.neu_count), backgroundColor: '#E6A23C', borderRadius: 6 },
+              { label: 'Negatif', data: topics.map((t) => t.neg_count), backgroundColor: '#E66B64', borderRadius: 6 },
+            ],
           },
-        },
-      });
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', labels: { usePointStyle: true } } },
+            scales: {
+              x: { grid: { display: false } },
+              y: { beginAtZero: true, grid: { color: 'rgba(23, 59, 77, 0.08)' } },
+            },
+          },
+        });
 
-      gridEl.innerHTML = topics.map((t) => {
-        const pq = t.pos_quotes[0];
-        const nq = t.neg_quotes[0];
-        return `
-          <article class="insight-topic-card">
-            <div class="insight-topic-card__head">
-              <img src="${esc(t.image)}" alt="${esc(t.title)}" />
-              <div style="padding:1.1rem 1.15rem 1rem 0.25rem;display:flex;flex-direction:column;justify-content:center;">
-                <span style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ocean);">${esc(t.subtitle)}</span>
-                <h3 style="font-size:1.35rem;margin:0.2rem 0 0.55rem;">${esc(t.title)}</h3>
-                <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
-                  <span class="pill">Total: ${fmtInt(t.total_mentions)}</span>
-                  <span class="pill pill--pos">Pos: ${fmtInt(t.pos_count)} (${t.pos_pct}%)</span>
-                  <span class="pill pill--neu">Net: ${fmtInt(t.neu_count)} (${t.neu_pct}%)</span>
-                  <span class="pill pill--neg">Neg: ${fmtInt(t.neg_count)} (${t.neg_pct}%)</span>
+        gridEl.innerHTML = topics.map((t) => {
+          const pq = (t.pos_quotes && t.pos_quotes[0]) || null;
+          const nq = (t.neg_quotes && t.neg_quotes[0]) || null;
+          return `
+            <article class="insight-topic-card">
+              <div class="insight-topic-card__head">
+                <img src="${esc(t.image)}" alt="${esc(t.title)}" />
+                <div style="padding:1.1rem 1.15rem 1rem 0.25rem;display:flex;flex-direction:column;justify-content:center;">
+                  <span style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ocean);">${esc(t.subtitle)}</span>
+                  <h3 style="font-size:1.35rem;margin:0.2rem 0 0.55rem;">${esc(t.title)}</h3>
+                  <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+                    <span class="pill">Total: ${fmtInt(t.total_mentions)}</span>
+                    <span class="pill pill--pos">Pos: ${fmtInt(t.pos_count)} (${t.pos_pct}%)</span>
+                    <span class="pill pill--neu">Net: ${fmtInt(t.neu_count)} (${t.neu_pct}%)</span>
+                    <span class="pill pill--neg">Neg: ${fmtInt(t.neg_count)} (${t.neg_pct}%)</span>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="insight-topic-card__body">
-              <div class="sentiment-bar">
-                <div class="sentiment-bar__pos" style="width:${t.pos_pct}%"></div>
-                <div class="sentiment-bar__neu" style="width:${t.neu_pct}%"></div>
-                <div class="sentiment-bar__neg" style="width:${t.neg_pct}%"></div>
+              <div class="insight-topic-card__body">
+                <div class="sentiment-bar">
+                  <div class="sentiment-bar__pos" style="width:${t.pos_pct}%"></div>
+                  <div class="sentiment-bar__neu" style="width:${t.neu_pct}%"></div>
+                  <div class="sentiment-bar__neg" style="width:${t.neg_pct}%"></div>
+                </div>
+                ${pq ? `
+                  <div class="quote-box quote-box--pos">
+                    “${esc(pq.text)}”
+                    <span class="quote-box__meta">Pujian (${pq.rating}★) &bull; ${esc(pq.beach)}, ${esc(pq.province)}</span>
+                  </div>
+                ` : '<p style="font-size:0.8rem;color:var(--text-subtle);">Tidak ada sampel kutipan positif pada filter ini.</p>'}
+                ${nq ? `
+                  <div class="quote-box quote-box--neg">
+                    “${esc(nq.text)}”
+                    <span class="quote-box__meta">Keluhan (${nq.rating}★) &bull; ${esc(nq.beach)}, ${esc(nq.province)}</span>
+                  </div>
+                ` : '<p style="font-size:0.8rem;color:var(--text-subtle);">Tidak ada sampel kutipan negatif pada filter ini.</p>'}
               </div>
-              ${pq ? `
-                <div class="quote-box quote-box--pos">
-                  “${esc(pq.text)}”
-                  <span class="quote-box__meta">Pujian (${pq.rating}★) &bull; ${esc(pq.beach)}, ${esc(pq.province)}</span>
-                </div>
-              ` : '<p style="font-size:0.8rem;color:var(--text-subtle);">Tidak ada sampel kutipan positif pada filter ini.</p>'}
-              ${nq ? `
-                <div class="quote-box quote-box--neg">
-                  “${esc(nq.text)}”
-                  <span class="quote-box__meta">Keluhan (${nq.rating}★) &bull; ${esc(nq.beach)}, ${esc(nq.province)}</span>
-                </div>
-              ` : '<p style="font-size:0.8rem;color:var(--text-subtle);">Tidak ada sampel kutipan negatif pada filter ini.</p>'}
-            </div>
-          </article>
-        `;
-      }).join('');
+            </article>
+          `;
+        }).join('');
+      } catch (err) {
+        if (statusBadge) statusBadge.textContent = 'Koneksi Gagal';
+        gridEl.innerHTML = '<div style="grid-column:1/-1;background:#fff;border:1px solid rgba(230,107,100,0.35);border-radius:18px;padding:1.5rem;color:#B43E38;"><strong>Gagal menghubungi server analitik.</strong> Periksa koneksi internet atau status server hosting Anda.</div>';
+      }
     };
 
     provEl.addEventListener('change', () => {

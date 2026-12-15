@@ -13,6 +13,7 @@ $provinces = $dashboardData['provinces'];
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Analytics Dashboard — WISATARA</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -222,7 +223,19 @@ $provinces = $dashboardData['provinces'];
       try {
         const qs = new URLSearchParams({ province: prov, year_from: yFrom, year_to: yTo, sentiment: sent });
         const res = await fetch(`api/analytics_data.php?${qs.toString()}`);
-        const d = await res.json();
+        const rawText = await res.text();
+        let d = null;
+        try {
+          d = JSON.parse(rawText);
+        } catch (_) {
+          d = null;
+        }
+
+        if (!res.ok || !d || typeof d !== 'object' || !d.overview) {
+          const errMsg = (d && d.error) ? d.error : `Gagal memuat data (HTTP ${res.status})`;
+          badgeEl.textContent = errMsg;
+          return;
+        }
         const ov = d.overview;
 
         document.getElementById('an-kpi-reviews').textContent = fmtInt(ov.total_reviews);

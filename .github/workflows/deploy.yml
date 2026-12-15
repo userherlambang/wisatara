@@ -1,4 +1,3 @@
-
 name: Deploy WISATARA
 
 on:
@@ -14,6 +13,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Generate server .env from GitHub Secrets
+        run: |
+          {
+            echo "DB_HOST=${{ secrets.DB_HOST }}"
+            echo "DB_PORT=${{ secrets.DB_PORT }}"
+            echo "DB_NAME=${{ secrets.DB_NAME }}"
+            echo "DB_USER=${{ secrets.DB_USER }}"
+            echo "DB_PASS=${{ secrets.DB_PASS }}"
+            echo "WISATARA_AI_PROVIDER=${{ secrets.WISATARA_AI_PROVIDER }}"
+            echo "WISATARA_AI_MODEL=${{ secrets.WISATARA_AI_MODEL }}"
+            echo "WISATARA_AI_API_KEY=${{ secrets.WISATARA_AI_API_KEY }}"
+          } > .env
+
       - name: Deploy WISATARA
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
@@ -27,3 +39,4 @@ jobs:
             **/.git*/**
             **/.github/**
             **/.vscode/**
+            **/DATASET IYANDKK.xlsx

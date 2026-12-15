@@ -1,0 +1,4 @@
+.env
+config/db_secrets.php
+config/ai_secrets.php
+*.log

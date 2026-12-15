@@ -13,6 +13,7 @@ $ov = $dashboardData['overview'];
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Business Opportunities — WISATARA</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -114,48 +115,70 @@ $ov = $dashboardData['overview'];
       });
 
       const qs = new URLSearchParams({ province: prov, year_from: yFrom, year_to: yTo });
-      const res = await fetch(`api/analytics_data.php?${qs.toString()}`);
-      const d = await res.json();
-      const topics = d.topics || [];
-      noteEl.textContent = `Basis data: ${fmtInt(d.overview.total_reviews)} ulasan (${prov === 'ALL' ? 'Nasional' : prov}, ${yFrom}–${yTo})`;
+      const escHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-      gridEl.innerHTML = topics.map((t) => {
-        const bp = BLUEPRINTS[t.key];
-        const isCulinary = t.key === 'kuliner';
-        const badgeText = t.total_mentions === 0
-          ? '0 sebutan pada filter ini'
-          : isCulinary
-          ? `${fmtInt(t.pos_count)} Apresiasi (${t.pos_pct}% Positif) / ${fmtInt(t.total_mentions)} sebutan`
-          : `${fmtInt(t.neg_count)} Keluhan (${t.neg_pct}% Negatif) / ${fmtInt(t.total_mentions)} sebutan`;
+      try {
+        const res = await fetch(`api/analytics_data.php?${qs.toString()}`);
+        const rawText = await res.text();
+        let d = null;
+        try {
+          d = JSON.parse(rawText);
+        } catch (_) {
+          d = null;
+        }
 
-        return `
-          <article class="biz-card">
-            <div class="biz-card__top">
-              <div class="biz-card__icon"><i data-lucide="${t.key === 'kebersihan' ? 'sparkles' : t.key === 'parkir' ? 'qr-code' : t.key === 'kuliner' ? 'utensils' : 'route'}" style="width:24px;height:24px;"></i></div>
-              <span class="biz-card__stat">${badgeText}</span>
-            </div>
-            <h3>${bp.title}</h3>
-            <div class="biz-flow">
-              <div class="biz-step">
-                <strong>Temuan Data Nyata (${t.title})</strong>
-                <p>${t.total_mentions > 0
-                  ? `Tercatat ${fmtInt(t.total_mentions)} sebutan relevan: ${fmtInt(t.pos_count)} positif (${t.pos_pct}%), ${fmtInt(t.neu_count)} netral, dan ${fmtInt(t.neg_count)} negatif (${t.neg_pct}%).`
-                  : 'Belum ada ulasan bertopik ini pada filter wilayah/tahun yang dipilih—perlu pengumpulan ulasan tambahan sebelum investasi skala penuh.'}</p>
-              </div>
-              <div class="biz-step">
-                <strong>Masalah yang Ditemukan</strong>
-                <p>${bp.problem}</p>
-              </div>
-              <div class="biz-step biz-step--opp">
-                <strong>Peluang Bisnis &amp; Rekomendasi Tindakan</strong>
-                <p><strong>Peluang:</strong> ${bp.opportunity}<br/><strong>Aksi:</strong> ${bp.action}</p>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
+        if (!res.ok || !d || typeof d !== 'object' || !d.overview) {
+          const errMsg = (d && d.error) ? d.error : `Gagal memuat data bisnis (HTTP ${res.status}).`;
+          noteEl.textContent = 'Data database tidak tersedia';
+          gridEl.innerHTML = `<div style="grid-column:1/-1;background:#fff;border:1px solid rgba(230,107,100,0.35);border-radius:18px;padding:1.5rem;color:#B43E38;"><strong>Gagal memuat Business Opportunities:</strong> ${escHtml(errMsg)}</div>`;
+          return;
+        }
 
-      if (window.lucide) lucide.createIcons();
+        const topics = Array.isArray(d.topics) ? d.topics : [];
+        noteEl.textContent = `Basis data: ${fmtInt(d.overview.total_reviews ?? 0)} ulasan (${prov === 'ALL' ? 'Nasional' : prov}, ${yFrom}–${yTo})`;
+
+        gridEl.innerHTML = topics.map((t) => {
+          const bp = BLUEPRINTS[t.key];
+          if (!bp) return '';
+          const isCulinary = t.key === 'kuliner';
+          const badgeText = t.total_mentions === 0
+            ? '0 sebutan pada filter ini'
+            : isCulinary
+            ? `${fmtInt(t.pos_count)} Apresiasi (${t.pos_pct}% Positif) / ${fmtInt(t.total_mentions)} sebutan`
+            : `${fmtInt(t.neg_count)} Keluhan (${t.neg_pct}% Negatif) / ${fmtInt(t.total_mentions)} sebutan`;
+
+          return `
+            <article class="biz-card">
+              <div class="biz-card__top">
+                <div class="biz-card__icon"><i data-lucide="${t.key === 'kebersihan' ? 'sparkles' : t.key === 'parkir' ? 'qr-code' : t.key === 'kuliner' ? 'utensils' : 'route'}" style="width:24px;height:24px;"></i></div>
+                <span class="biz-card__stat">${badgeText}</span>
+              </div>
+              <h3>${bp.title}</h3>
+              <div class="biz-flow">
+                <div class="biz-step">
+                  <strong>Temuan Data Nyata (${escHtml(t.title)})</strong>
+                  <p>${t.total_mentions > 0
+                    ? `Tercatat ${fmtInt(t.total_mentions)} sebutan relevan: ${fmtInt(t.pos_count)} positif (${t.pos_pct}%), ${fmtInt(t.neu_count)} netral, dan ${fmtInt(t.neg_count)} negatif (${t.neg_pct}%).`
+                    : 'Belum ada ulasan bertopik ini pada filter wilayah/tahun yang dipilih—perlu pengumpulan ulasan tambahan sebelum investasi skala penuh.'}</p>
+                </div>
+                <div class="biz-step">
+                  <strong>Masalah yang Ditemukan</strong>
+                  <p>${bp.problem}</p>
+                </div>
+                <div class="biz-step biz-step--opp">
+                  <strong>Peluang Bisnis &amp; Rekomendasi Tindakan</strong>
+                  <p><strong>Peluang:</strong> ${bp.opportunity}<br/><strong>Aksi:</strong> ${bp.action}</p>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        noteEl.textContent = 'Koneksi ke server gagal';
+        gridEl.innerHTML = '<div style="grid-column:1/-1;background:#fff;border:1px solid rgba(230,107,100,0.35);border-radius:18px;padding:1.5rem;color:#B43E38;"><strong>Gagal menghubungi server analitik.</strong> Periksa koneksi internet atau status database hosting Anda.</div>';
+      }
     };
 
     provEl.addEventListener('change', loadBusinessData);

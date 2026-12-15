@@ -1,13 +1,13 @@
 /**
- * WISATARA — MapLibre GL JS Interactive Map Module
- * Loads data/wisata_pantai.geojson, renders clustering, satellite/street basemaps,
- * floating left sidebar, geolocate ("Lokasi Saya"), compass, zoom, and route links.
+ * WISATARA — Simple & Reliable Leaflet Interactive Map (Titik Lokasi 475 Pantai)
+ * Loads data/wisata_pantai.geojson, renders colored location dots,
+ * Street & Satellite basemaps, floating left sidebar, "Lokasi Saya", and route links.
  */
 (function () {
   'use strict';
 
   const container = document.getElementById('peta-maplibre');
-  if (!container || !window.maplibregl) return;
+  if (!container || !window.L) return;
 
   const esc = (s) =>
     String(s ?? '')
@@ -16,6 +16,8 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
   const fmtInt = (n) => Number(n || 0).toLocaleString('id-ID');
+  const sentColor = (s) =>
+    s === 'Positive' ? '#27AE75' : s === 'Neutral' ? '#E6A23C' : s === 'Negative' ? '#E66B64' : '#147D91';
 
   const sidebar = document.getElementById('peta-sidebar');
   const mobileToggle = document.getElementById('peta-mobile-toggle');
@@ -35,76 +37,73 @@
   let allFeatures = [];
   let activeCategory = 'ALL';
   let selectedId = 0;
-  let activePopup = null;
-  let mapReady = false;
 
-  // MapLibre Style with dual raster basemaps (Streets + Satellite) & proper attributions
-  const mapStyle = {
-    version: 8,
-    glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-    sources: {
-      'basemap-jalan': {
-        type: 'raster',
-        tiles: [
-          'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-          'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-          'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-        ],
-        tileSize: 256,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> &copy; <a href="https://carto.com/" target="_blank">CARTO</a>',
-      },
-      'basemap-satelit': {
-        type: 'raster',
-        tiles: [
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        ],
-        tileSize: 256,
-        attribution: 'Tiles &copy; Esri &mdash; Esri, Maxar, Earthstar Geographics',
-      },
-    },
-    layers: [
-      {
-        id: 'layer-jalan',
-        type: 'raster',
-        source: 'basemap-jalan',
-        layout: { visibility: 'visible' },
-      },
-      {
-        id: 'layer-satelit',
-        type: 'raster',
-        source: 'basemap-satelit',
-        layout: { visibility: 'none' },
-      },
-    ],
-  };
-
-  const map = new maplibregl.Map({
-    container: 'peta-maplibre',
-    style: mapStyle,
-    center: [117.5, -2.2],
-    zoom: 4.1,
-    minZoom: 3.5,
+  // Initialize Leaflet Map centered on Indonesia
+  const map = L.map(container, {
+    center: [-2.2, 117.5],
+    zoom: 5,
+    minZoom: 4,
     maxZoom: 17,
-    attributionControl: true,
+    zoomControl: false,
   });
 
-  // Controls: Zoom + Compass + Geolocate ("Lokasi Saya")
-  map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: true }), 'top-right');
-  const geolocate = new maplibregl.GeolocateControl({
-    positionOptions: { enableHighAccuracy: true },
-    trackUserLocation: false,
-    showUserHeading: true,
-  });
-  map.addControl(geolocate, 'top-right');
+  L.control.zoom({ position: 'topright' }).addTo(map);
 
-  // Enhance geolocate button tooltip in Indonesian
-  map.on('load', () => {
-    const geoBtn = container.querySelector('.maplibregl-ctrl-geolocate');
-    if (geoBtn) {
-      geoBtn.title = 'Lokasi Saya';
-      geoBtn.setAttribute('aria-label', 'Lokasi Saya');
-    }
+  // Basemaps: Jalan (CARTO Voyager / OSM) & Satelit (Esri World Imagery)
+  const jalanLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    subdomains: 'abcd',
+    maxZoom: 19,
+  }).addTo(map);
+
+  const satelitLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri',
+    maxZoom: 18,
   });
+
+  const markersLayer = L.layerGroup().addTo(map);
+  const markerById = new Map();
+  let userLocMarker = null;
+
+  // Custom "Lokasi Saya" control button
+  const LocateControl = L.Control.extend({
+    options: { position: 'topright' },
+    onAdd: function () {
+      const btn = L.DomUtil.create('button', 'peta-locate-btn');
+      btn.type = 'button';
+      btn.title = 'Lokasi Saya';
+      btn.setAttribute('aria-label', 'Lokasi Saya');
+      btn.innerHTML = '◎';
+      L.DomEvent.on(btn, 'click', L.DomEvent.stopPropagation)
+        .on(btn, 'click', L.DomEvent.preventDefault)
+        .on(btn, 'click', () => {
+          if (!navigator.geolocation) {
+            alert('Browser Anda tidak mendukung geolokasi.');
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const { latitude, longitude } = pos.coords;
+              if (userLocMarker) map.removeLayer(userLocMarker);
+              userLocMarker = L.circleMarker([latitude, longitude], {
+                radius: 8,
+                color: '#FFFFFF',
+                weight: 2.5,
+                fillColor: '#147D91',
+                fillOpacity: 1,
+              })
+                .bindPopup('<strong>Lokasi Anda Saat Ini</strong>')
+                .addTo(map)
+                .openPopup();
+              map.flyTo([latitude, longitude], 11, { duration: 0.7 });
+            },
+            () => alert('Tidak dapat mengakses lokasi Anda. Pastikan izin lokasi diaktifkan.')
+          );
+        });
+      return btn;
+    },
+  });
+  map.addControl(new LocateControl());
 
   // Mobile sidebar toggle
   mobileToggle?.addEventListener('click', () => sidebar?.classList.add('is-open'));
@@ -115,9 +114,13 @@
     btn.addEventListener('click', () => {
       const mode = btn.dataset.basemap;
       basemapBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-      if (!mapReady) return;
-      map.setLayoutProperty('layer-jalan', 'visibility', mode === 'jalan' ? 'visible' : 'none');
-      map.setLayoutProperty('layer-satelit', 'visibility', mode === 'satelit' ? 'visible' : 'none');
+      if (mode === 'satelit') {
+        if (map.hasLayer(jalanLayer)) map.removeLayer(jalanLayer);
+        if (!map.hasLayer(satelitLayer)) satelitLayer.addTo(map);
+      } else {
+        if (map.hasLayer(satelitLayer)) map.removeLayer(satelitLayer);
+        if (!map.hasLayer(jalanLayer)) jalanLayer.addTo(map);
+      }
     });
   });
 
@@ -148,47 +151,37 @@
     });
   };
 
-  const openFeaturePopup = (feature) => {
+  const buildPopupHtml = (feature) => {
     const p = feature.properties;
     const coords = feature.geometry.coordinates;
-    if (activePopup) activePopup.remove();
-
     const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${coords[1]},${coords[0]}`;
-    const html = `
+    return `
       <div class="peta-popup-card">
         <img src="${esc(p.image_path)}" alt="${esc(p.name)}" />
         <div class="peta-popup-body">
           <h4>${esc(p.name)}</h4>
           <p>${esc(p.short_desc)}</p>
           <div class="peta-actions">
-            <button type="button" class="peta-act-btn peta-act-btn--primary" data-popup-info="${p.id}">Info</button>
+            <button type="button" class="peta-act-btn peta-act-btn--primary" onclick="window.WisataraDrawer && window.WisataraDrawer.open(${p.id})">Info</button>
             <a class="peta-act-btn" href="${routeUrl}" target="_blank" rel="noopener noreferrer">Rute</a>
           </div>
         </div>
       </div>
     `;
-
-    activePopup = new maplibregl.Popup({ className: 'peta-popup', offset: 14, closeButton: true })
-      .setLngLat(coords)
-      .setHTML(html)
-      .addTo(map);
-
-    const popupEl = activePopup.getElement();
-    popupEl?.querySelector('[data-popup-info]')?.addEventListener('click', () => {
-      window.WisataraDrawer?.open(p.id);
-    });
   };
 
   const focusFeature = (feature) => {
     selectedId = feature.properties.id;
     const coords = feature.geometry.coordinates;
-
     listEl?.querySelectorAll('.peta-item').forEach((el) => {
       el.classList.toggle('is-selected', Number(el.dataset.id) === selectedId);
     });
 
-    map.flyTo({ center: coords, zoom: Math.max(map.getZoom(), 10.5), duration: 750 });
-    openFeaturePopup(feature);
+    map.flyTo([coords[1], coords[0]], Math.max(map.getZoom(), 10), { duration: 0.65 });
+    const marker = markerById.get(selectedId);
+    if (marker) {
+      marker.openPopup();
+    }
 
     if (window.updateWisataraContext) {
       window.updateWisataraContext({
@@ -260,7 +253,6 @@
     };
 
     let html = '';
-    const maxRender = 140;
     if (activeCategory === 'ALL') {
       if (wisataItems.length > 0) {
         html += `<div class="peta-cat-group-label">Wisata (${fmtInt(wisataItems.length)})</div>`;
@@ -271,7 +263,7 @@
         html += fasItems.slice(0, 60).map(renderCard).join('');
       }
     } else {
-      html = filtered.slice(0, maxRender).map(renderCard).join('');
+      html = filtered.slice(0, 140).map(renderCard).join('');
     }
 
     listEl.innerHTML = html;
@@ -299,6 +291,54 @@
     });
   };
 
+  const renderMarkers = (filtered, fitMap = false) => {
+    markersLayer.clearLayers();
+    markerById.clear();
+    const bounds = [];
+
+    filtered.forEach((f) => {
+      const p = f.properties;
+      const [lng, lat] = f.geometry.coordinates;
+      const radius = Math.min(12, Math.max(5, 4 + Math.log10(p.review_count + 1) * 2.2));
+      const m = L.circleMarker([lat, lng], {
+        radius,
+        color: '#FFFFFF',
+        weight: 1.5,
+        fillColor: sentColor(p.dominant_sentiment),
+        fillOpacity: 0.9,
+      });
+
+      m.bindTooltip(`<strong>${esc(p.name)}</strong><br/>${esc(p.province)} &bull; ★ ${p.avg_rating.toFixed(2)}`, {
+        direction: 'top',
+        offset: [0, -4],
+      });
+      m.bindPopup(buildPopupHtml(f), { className: 'peta-popup', maxWidth: 260 });
+      m.on('click', () => {
+        selectedId = p.id;
+        if (window.updateWisataraContext) {
+          window.updateWisataraContext({ beach_id: Number(p.id), beach_name: p.name });
+        }
+      });
+
+      m.addTo(markersLayer);
+      markerById.set(p.id, m);
+      bounds.push([lat, lng]);
+    });
+
+    if (fitMap && bounds.length > 0) {
+      if (bounds.length === 1) {
+        map.flyTo(bounds[0], 11, { duration: 0.65 });
+      } else {
+        map.flyToBounds(bounds, {
+          paddingTopLeft: [window.innerWidth > 768 ? 380 : 30, 40],
+          paddingBottomRight: [40, 40],
+          maxZoom: 10,
+          duration: 0.65,
+        });
+      }
+    }
+  };
+
   const applyFilters = (fitMap = false) => {
     const allMatchingExceptCat = getFilteredFeatures(true);
     const wisataCount = allMatchingExceptCat.filter((f) => f.properties.kategori === 'Wisata').length;
@@ -317,6 +357,7 @@
     const filtered = getFilteredFeatures(false);
     updateExternalKPIs(filtered);
     renderSidebarList(filtered);
+    renderMarkers(filtered, fitMap);
 
     if (window.updateWisataraContext) {
       window.updateWisataraContext({
@@ -325,26 +366,8 @@
         search: (searchInput?.value || extSearch?.value || '').trim(),
       });
     }
-
-    if (mapReady && map.getSource('wisata-pantai')) {
-      map.getSource('wisata-pantai').setData({
-        type: 'FeatureCollection',
-        features: filtered,
-      });
-
-      if (fitMap && filtered.length > 0) {
-        if (filtered.length === 1) {
-          map.flyTo({ center: filtered[0].geometry.coordinates, zoom: 11, duration: 750 });
-        } else {
-          const bounds = new maplibregl.LngLatBounds();
-          filtered.forEach((f) => bounds.extend(f.geometry.coordinates));
-          map.fitBounds(bounds, { padding: { top: 60, right: 60, bottom: 60, left: window.innerWidth > 768 ? 380 : 40 }, maxZoom: 10, duration: 750 });
-        }
-      }
-    }
   };
 
-  // Wire filter events
   filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       filterButtons.forEach((b) => b.classList.remove('is-active'));
@@ -373,124 +396,19 @@
     if (extRating) extRating.value = 'ALL';
     activeCategory = 'ALL';
     filterButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.cat === 'ALL'));
-    if (activePopup) activePopup.remove();
-    map.flyTo({ center: [117.5, -2.2], zoom: 4.1, duration: 700 });
+    map.flyTo([-2.2, 117.5], 5, { duration: 0.65 });
     applyFilters(false);
   });
 
-  // Load GeoJSON & initialize clustering layers once map loads
-  map.on('load', async () => {
-    mapReady = true;
-    try {
-      const res = await fetch('data/wisata_pantai.geojson');
-      const geojson = await res.json();
+  // Fetch GeoJSON and render markers
+  fetch('data/wisata_pantai.geojson')
+    .then((res) => res.json())
+    .then((geojson) => {
       allFeatures = Array.isArray(geojson.features) ? geojson.features : [];
-    } catch (err) {
+      applyFilters(false);
+    })
+    .catch(() => {
       allFeatures = [];
-    }
-
-    map.addSource('wisata-pantai', {
-      type: 'geojson',
-      data: { type: 'FeatureCollection', features: allFeatures },
-      cluster: true,
-      clusterMaxZoom: 11,
-      clusterRadius: 48,
+      applyFilters(false);
     });
-
-    // Cluster Circles
-    map.addLayer({
-      id: 'clusters',
-      type: 'circle',
-      source: 'wisata-pantai',
-      filter: ['has', 'point_count'],
-      paint: {
-        'circle-color': [
-          'step',
-          ['get', 'point_count'],
-          '#36B8AD',
-          15, '#147D91',
-          50, '#173B4D',
-        ],
-        'circle-radius': [
-          'step',
-          ['get', 'point_count'],
-          17,
-          15, 22,
-          50, 27,
-        ],
-        'circle-stroke-width': 2.5,
-        'circle-stroke-color': '#FFFFFF',
-      },
-    });
-
-    // Cluster Point Count Label
-    map.addLayer({
-      id: 'cluster-count',
-      type: 'symbol',
-      source: 'wisata-pantai',
-      filter: ['has', 'point_count'],
-      layout: {
-        'text-field': ['get', 'point_count_abbreviated'],
-        'text-size': 12,
-        'text-font': ['Noto Sans Bold'],
-      },
-      paint: {
-        'text-color': '#FFFFFF',
-      },
-    });
-
-    // Individual Unclustered Beach Points
-    map.addLayer({
-      id: 'unclustered-point',
-      type: 'circle',
-      source: 'wisata-pantai',
-      filter: ['!', ['has', 'point_count']],
-      paint: {
-        'circle-color': [
-          'match',
-          ['get', 'dominant_sentiment'],
-          'Positive', '#27AE75',
-          'Neutral', '#E6A23C',
-          'Negative', '#E66B64',
-          '#147D91',
-        ],
-        'circle-radius': [
-          'interpolate',
-          ['linear'],
-          ['get', 'review_count'],
-          1, 6,
-          100, 9,
-          1000, 13,
-        ],
-        'circle-stroke-width': 2,
-        'circle-stroke-color': '#FFFFFF',
-      },
-    });
-
-    // Click cluster to zoom in
-    map.on('click', 'clusters', (e) => {
-      const features = map.queryRenderedFeatures(e.point, { layers: ['clusters'] });
-      if (!features.length) return;
-      const clusterId = features[0].properties.cluster_id;
-      map.getSource('wisata-pantai').getClusterExpansionZoom(clusterId, (err, zoom) => {
-        if (err) return;
-        map.easeTo({ center: features[0].geometry.coordinates, zoom });
-      });
-    });
-
-    // Click unclustered point to open popup & sync drawer/context
-    map.on('click', 'unclustered-point', (e) => {
-      if (!e.features?.length) return;
-      const clickedId = Number(e.features[0].properties.id);
-      const fullFeature = allFeatures.find((f) => f.properties.id === clickedId);
-      if (fullFeature) focusFeature(fullFeature);
-    });
-
-    ['clusters', 'unclustered-point'].forEach((layerId) => {
-      map.on('mouseenter', layerId, () => { map.getCanvas().style.cursor = 'pointer'; });
-      map.on('mouseleave', layerId, () => { map.getCanvas().style.cursor = ''; });
-    });
-
-    applyFilters(false);
-  });
 })();

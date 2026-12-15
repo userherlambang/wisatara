@@ -355,14 +355,38 @@
   gap: 0.4rem;
 }
 
-/* MapLibre Popup Override (Isolated inside .peta-popup) */
-.peta-popup .maplibregl-popup-content {
+/* Leaflet Locate Button & Popup Override (Isolated inside .peta-*) */
+.peta-locate-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  background: #FFFFFF;
+  color: #147D91;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.peta-locate-btn:hover {
+  background: #EEF7F5;
+}
+
+.peta-popup .leaflet-popup-content-wrapper {
   border-radius: 16px;
   padding: 0;
   overflow: hidden;
   box-shadow: 0 16px 36px rgba(23, 59, 77, 0.18);
   border: 1px solid rgba(23, 59, 77, 0.1);
-  width: 245px;
+}
+
+.peta-popup .leaflet-popup-content {
+  margin: 0;
+  width: 245px !important;
 }
 
 .peta-popup-card img {

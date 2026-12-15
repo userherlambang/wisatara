@@ -41,7 +41,7 @@
   // MapLibre Style with dual raster basemaps (Streets + Satellite) & proper attributions
   const mapStyle = {
     version: 8,
-    glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
+    glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: {
       'basemap-jalan': {
         type: 'raster',
@@ -432,7 +432,7 @@
       layout: {
         'text-field': ['get', 'point_count_abbreviated'],
         'text-size': 12,
-        'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+        'text-font': ['Noto Sans Bold'],
       },
       paint: {
         'text-color': '#FFFFFF',

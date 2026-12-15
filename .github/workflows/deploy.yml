@@ -61,6 +61,10 @@ jobs:
                   f.write(f"define('WISATARA_SECRET_KEY', {php_str(ai_key)});\n")
           EOF
 
+          print(
+              f"Secrets check -> DB_HOST:{bool(db_host)} DB_NAME:{db_name} "
+              f"DB_USER:{bool(db_user)} DB_PASS:{bool(db_pass)} AI_KEY:{bool(ai_key)}"
+          )
       - name: Deploy WISATARA
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:

@@ -1,3 +1,4 @@
+
 name: Deploy WISATARA
 
 on:
@@ -13,7 +14,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate server config PHP secrets from GitHub Secrets
+      - name: Generate PHP secrets
         env:
           DB_HOST: ${{ secrets.DB_HOST }}
           DB_PORT: ${{ secrets.DB_PORT }}
@@ -23,12 +24,15 @@ jobs:
           AI_PROVIDER: ${{ secrets.WISATARA_AI_PROVIDER }}
           AI_MODEL: ${{ secrets.WISATARA_AI_MODEL }}
           AI_KEY: ${{ secrets.WISATARA_AI_API_KEY }}
+
         run: |
           python3 - << 'EOF'
           import os
 
           def php_str(val):
               return "'" + val.replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+          os.makedirs("config", exist_ok=True)
 
           db_host = os.environ.get("DB_HOST", "")
           db_port = os.environ.get("DB_PORT", "") or "3306"
@@ -46,7 +50,7 @@ jobs:
                   f.write(f"define('DB_SECRET_NAME', {php_str(db_name)});\n")
               if db_user:
                   f.write(f"define('DB_SECRET_USER', {php_str(db_user)});\n")
-              if db_pass != "":
+              if db_pass:
                   f.write(f"define('DB_SECRET_PASS', {php_str(db_pass)});\n")
 
           ai_prov = os.environ.get("AI_PROVIDER", "") or "gemini"
@@ -59,12 +63,16 @@ jobs:
               f.write(f"define('WISATARA_SECRET_MODEL', {php_str(ai_model)});\n")
               if ai_key:
                   f.write(f"define('WISATARA_SECRET_KEY', {php_str(ai_key)});\n")
-          EOF
 
           print(
-              f"Secrets check -> DB_HOST:{bool(db_host)} DB_NAME:{db_name} "
-              f"DB_USER:{bool(db_user)} DB_PASS:{bool(db_pass)} AI_KEY:{bool(ai_key)}"
+              f"Secrets check -> DB_HOST:{bool(db_host)} "
+              f"DB_NAME:{bool(db_name)} "
+              f"DB_USER:{bool(db_user)} "
+              f"DB_PASS:{bool(db_pass)} "
+              f"AI_KEY:{bool(ai_key)}"
           )
+          EOF
+
       - name: Deploy WISATARA
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:

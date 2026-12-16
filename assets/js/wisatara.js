@@ -645,9 +645,8 @@
         onStart: () => document.querySelectorAll('#hero-stats [data-count]').forEach(animateCounter),
       }, '-=0.4');
 
-    gsap.to('#hero-parallax-img', {
-      yPercent: 14,
-      scale: 1.14,
+    gsap.to('#hero-parallax-slides, #hero-parallax-img', {
+      yPercent: 12,
       ease: 'none',
       scrollTrigger: {
         trigger: '#home',
@@ -769,9 +768,24 @@
   };
 
   /* ========================================================================
+     8. HERO BEACH SLIDESHOW (6s CROSSFADE + KEN BURNS)
+     ======================================================================== */
+  const initHeroSlideshow = () => {
+    const slides = Array.from(document.querySelectorAll('.hero__slide'));
+    if (slides.length <= 1 || prefersReducedMotion) return;
+    let idx = 0;
+    setInterval(() => {
+      slides[idx].classList.remove('is-active');
+      idx = (idx + 1) % slides.length;
+      slides[idx].classList.add('is-active');
+    }, 6000);
+  };
+
+  /* ========================================================================
      INITIALIZE
      ======================================================================== */
   initMap();
   renderRanking();
   initAnimations();
+  initHeroSlideshow();
 })();

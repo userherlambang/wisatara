@@ -41,8 +41,8 @@ foreach ($trends as $t) {
 
   <!-- Leaflet & Styles -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="assets/css/wisatara.css?v=20261216b" />
-  <link rel="stylesheet" href="assets/css/peta-maplibre.css?v=20261216b" />
+  <link rel="stylesheet" href="assets/css/wisatara.css?v=20261216c" />
+  <link rel="stylesheet" href="assets/css/peta-maplibre.css?v=20261216c" />
 </head>
 <body>
   <?php require __DIR__ . '/includes/navbar.php'; ?>
@@ -53,12 +53,37 @@ foreach ($trends as $t) {
          ================================================================ -->
     <section class="hero" id="home">
       <div class="hero__media">
-        <img
-          src="assets/images/hero-indonesia-beach.jpg"
-          alt="Panorama udara pantai tropis Indonesia dengan air laut biru turquoise"
-          class="hero__img"
-          id="hero-parallax-img"
-        />
+        <div class="hero__slides" id="hero-parallax-slides">
+          <img
+            src="assets/images/hero-indonesia-beach.jpg"
+            alt="Panorama udara pantai tropis Indonesia dengan pasir putih dan air laut biru jernih"
+            class="hero__slide is-active"
+          />
+          <img
+            src="assets/images/beach-karst-jogja.jpg"
+            alt="Pemandangan tebing karst dan ombak biru jernih pantai Indonesia"
+            class="hero__slide"
+            loading="lazy"
+          />
+          <img
+            src="assets/images/beach-pine-java.jpg"
+            alt="Pesisir pantai tropis Indonesia dengan pepohonan rindang dan cahaya hangat"
+            class="hero__slide"
+            loading="lazy"
+          />
+          <img
+            src="assets/images/topic-akses.jpg"
+            alt="Panorama pesisir dan teluk biru Indonesia dari ketinggian"
+            class="hero__slide"
+            loading="lazy"
+          />
+          <img
+            src="assets/images/topic-kebersihan.jpg"
+            alt="Garis pantai pasir putih yang bersih dengan air laut jernih Nusantara"
+            class="hero__slide"
+            loading="lazy"
+          />
+        </div>
         <div class="hero__scrim"></div>
       </div>
 
@@ -665,10 +690,6 @@ foreach ($trends as $t) {
           <aside class="dev-card gs-reveal-up">
             <span class="dev-card__badge">Developer &amp; Architecture</span>
             <h3>WISATARA Data Story Studio</h3>
-            <div class="dev-partner-row">
-              <img src="assets/images/UNIVERSITASTEKNOKRAT.png" alt="Logo Universitas Teknokrat Indonesia" />
-              <span>Universitas Teknokrat Indonesia<br/><small style="color:var(--text-muted);font-weight:500;">Inisiatif Riset &amp; Digital Entrepreneur</small></span>
-            </div>
             <p>
               Dikembangkan sebagai platform analitik pariwisata bertema <em>Digital Entrepreneur</em> dengan arsitektur PHP Native &amp; MySQL terintegrasi penuh dengan dataset penelitian pantai Nusantara.
             </p>
@@ -687,6 +708,15 @@ foreach ($trends as $t) {
           <p class="finale-banner__quote">“Better Tourism Starts With Understanding Travelers.”</p>
           <p class="finale-banner__sub">WISATARA &mdash; Wisata Nusantara Data Experience (2013–2025)</p>
         </div>
+
+        <div class="home-partner-strip gs-reveal-up">
+          <span class="home-partner-strip__label">Didukung dan Dikembangkan Bersama</span>
+          <img
+            src="assets/images/UNIVERSITASTEKNOKRAT.png"
+            alt="Logo Universitas Teknokrat Indonesia"
+            class="home-partner-strip__logo"
+          />
+        </div>
       </div>
     </section>
   </main>
@@ -704,9 +734,9 @@ foreach ($trends as $t) {
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.475.0/dist/umd/lucide.min.js"></script>
-  <script src="assets/js/wisatara-nav.js?v=20261216b"></script>
-  <script src="assets/js/wisatara-ai.js?v=20261216b"></script>
-  <script src="assets/js/peta-maplibre.js?v=20261216b"></script>
-  <script src="assets/js/wisatara.js?v=20261216b"></script>
+  <script src="assets/js/wisatara-nav.js?v=20261216c"></script>
+  <script src="assets/js/wisatara-ai.js?v=20261216c"></script>
+  <script src="assets/js/peta-maplibre.js?v=20261216c"></script>
+  <script src="assets/js/wisatara.js?v=20261216c"></script>
 </body>
 </html>

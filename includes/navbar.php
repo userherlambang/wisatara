@@ -46,13 +46,6 @@ $navItems = [
       <?php endforeach; ?>
     </ul>
 
-    <div class="nav-actions">
-      <button type="button" class="nav-ai-btn" id="nav-ai-trigger" aria-label="Buka WISATARA AI Assistant">
-        <i data-lucide="sparkles" style="width:15px;height:15px;"></i>
-        <span>AI Assistant</span>
-      </button>
-    </div>
-
     <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Buka menu navigasi">
       <i data-lucide="menu" style="width:20px;height:20px;"></i>
     </button>
@@ -67,8 +60,4 @@ $navItems = [
       <?= e($item['label']) ?>
     </a>
   <?php endforeach; ?>
-  <button type="button" class="mobile-drawer__ai" id="mobile-ai-trigger">
-    <i data-lucide="sparkles" style="width:16px;height:16px;"></i>
-    <span>Buka WISATARA AI</span>
-  </button>
 </div>

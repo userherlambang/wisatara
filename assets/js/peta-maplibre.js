@@ -49,10 +49,9 @@
 
   L.control.zoom({ position: 'topright' }).addTo(map);
 
-  // Basemaps: Jalan (CARTO Voyager / OSM) & Satelit (Esri World Imagery)
-  const jalanLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    subdomains: 'abcd',
+  // Basemaps: Jalan (OpenStreetMap) & Satelit (Esri World Imagery)
+  const jalanLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
     maxZoom: 19,
   }).addTo(map);
 
@@ -60,6 +59,17 @@
     attribution: 'Tiles &copy; Esri',
     maxZoom: 18,
   });
+
+  if (sidebar) {
+    L.DomEvent.disableClickPropagation(sidebar);
+    L.DomEvent.disableScrollPropagation(sidebar);
+  }
+  const basemapSwitchEl = document.querySelector('.peta-basemap-switch');
+  if (basemapSwitchEl) {
+    L.DomEvent.disableClickPropagation(basemapSwitchEl);
+  }
+  setTimeout(() => map.invalidateSize(), 350);
+  window.addEventListener('load', () => map.invalidateSize());
 
   const markersLayer = L.layerGroup().addTo(map);
   const markerById = new Map();
@@ -402,13 +412,20 @@
 
   // Fetch GeoJSON and render markers
   fetch('data/wisata_pantai.geojson')
-    .then((res) => res.json())
+    .then((res) => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
     .then((geojson) => {
       allFeatures = Array.isArray(geojson.features) ? geojson.features : [];
       applyFilters(false);
+      setTimeout(() => map.invalidateSize(), 200);
     })
     .catch(() => {
       allFeatures = [];
       applyFilters(false);
+      if (listEl) {
+        listEl.innerHTML = '<p style="padding:1rem;font-size:0.82rem;color:#B43E38;text-align:center;">Gagal memuat data/wisata_pantai.geojson.</p>';
+      }
     });
 })();

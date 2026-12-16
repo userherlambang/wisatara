@@ -1612,6 +1612,43 @@ img {
   gap: 1rem;
 }
 
+.footer-brand-partner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.footer-partner-logo {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.dev-partner-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 0.95rem;
+  margin-bottom: 1.15rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-main);
+  border: 1px solid var(--border-soft);
+}
+
+.dev-partner-row img {
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+}
+
+.dev-partner-row span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-deep);
+  line-height: 1.35;
+}
+
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */

@@ -40,7 +40,7 @@ foreach ($trends as $t) {
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Leaflet & Styles -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="assets/css/wisatara.css" />
   <link rel="stylesheet" href="assets/css/peta-maplibre.css" />
 </head>
@@ -213,7 +213,7 @@ foreach ($trends as $t) {
           </div>
         </div>
 
-        <div class="gs-reveal-up">
+        <div>
           <?php require __DIR__ . '/includes/peta_map_component.php'; ?>
         </div>
 
@@ -665,6 +665,10 @@ foreach ($trends as $t) {
           <aside class="dev-card gs-reveal-up">
             <span class="dev-card__badge">Developer &amp; Architecture</span>
             <h3>WISATARA Data Story Studio</h3>
+            <div class="dev-partner-row">
+              <img src="assets/images/UNIVERSITASTEKNOKRAT.png" alt="Logo Universitas Teknokrat Indonesia" />
+              <span>Universitas Teknokrat Indonesia<br/><small style="color:var(--text-muted);font-weight:500;">Inisiatif Riset &amp; Digital Entrepreneur</small></span>
+            </div>
             <p>
               Dikembangkan sebagai platform analitik pariwisata bertema <em>Digital Entrepreneur</em> dengan arsitektur PHP Native &amp; MySQL terintegrasi penuh dengan dataset penelitian pantai Nusantara.
             </p>
@@ -695,11 +699,11 @@ foreach ($trends as $t) {
   <script id="wisatara-bootstrap" type="application/json"><?= json_encode($dashboardData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 
   <!-- Libraries -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.475.0/dist/umd/lucide.min.js"></script>
   <script src="assets/js/wisatara-nav.js"></script>
   <script src="assets/js/wisatara-ai.js"></script>
   <script src="assets/js/peta-maplibre.js"></script>

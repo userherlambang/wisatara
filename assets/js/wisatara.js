@@ -681,12 +681,12 @@
       gsap.from(el, {
         y: 34,
         opacity: 0,
-        duration: 0.85,
+        duration: 0.75,
         ease: 'power3.out',
-        clearProps: 'transform',
+        clearProps: 'all',
         scrollTrigger: {
           trigger: el,
-          start: 'top 86%',
+          start: 'top 92%',
           once: true,
         },
       });
@@ -753,14 +753,18 @@
         ease: 'none',
         scrollTrigger: {
           trigger: section,
-          start: 'top 72px',
+          start: 'top 76px',
           end: () => `+=${getScrollAmount()}`,
           pin: true,
+          pinSpacing: true,
           scrub: 1,
           invalidateOnRefresh: true,
-          anticipatePin: 1,
         },
       });
+    });
+
+    window.addEventListener('load', () => {
+      ScrollTrigger.refresh();
     });
   };
 

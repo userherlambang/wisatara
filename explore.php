@@ -18,8 +18,8 @@ $provinces = $dashboardData['provinces'];
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="assets/css/wisatara.css" />
-  <link rel="stylesheet" href="assets/css/peta-maplibre.css" />
+  <link rel="stylesheet" href="assets/css/wisatara.css?v=20261216" />
+  <link rel="stylesheet" href="assets/css/peta-maplibre.css?v=20261216" />
 </head>
 <body>
   <?php require __DIR__ . '/includes/navbar.php'; ?>
@@ -102,8 +102,8 @@ $provinces = $dashboardData['provinces'];
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.475.0/dist/umd/lucide.min.js"></script>
-  <script src="assets/js/wisatara-nav.js"></script>
-  <script src="assets/js/wisatara-ai.js"></script>
-  <script src="assets/js/peta-maplibre.js"></script>
+  <script src="assets/js/wisatara-nav.js?v=20261216"></script>
+  <script src="assets/js/wisatara-ai.js?v=20261216"></script>
+  <script src="assets/js/peta-maplibre.js?v=20261216"></script>
 </body>
 </html>

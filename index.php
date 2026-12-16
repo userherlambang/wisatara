@@ -41,8 +41,8 @@ foreach ($trends as $t) {
 
   <!-- Leaflet & Styles -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="assets/css/wisatara.css" />
-  <link rel="stylesheet" href="assets/css/peta-maplibre.css" />
+  <link rel="stylesheet" href="assets/css/wisatara.css?v=20261216" />
+  <link rel="stylesheet" href="assets/css/peta-maplibre.css?v=20261216" />
 </head>
 <body>
   <?php require __DIR__ . '/includes/navbar.php'; ?>
@@ -704,9 +704,9 @@ foreach ($trends as $t) {
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.475.0/dist/umd/lucide.min.js"></script>
-  <script src="assets/js/wisatara-nav.js"></script>
-  <script src="assets/js/wisatara-ai.js"></script>
-  <script src="assets/js/peta-maplibre.js"></script>
-  <script src="assets/js/wisatara.js"></script>
+  <script src="assets/js/wisatara-nav.js?v=20261216"></script>
+  <script src="assets/js/wisatara-ai.js?v=20261216"></script>
+  <script src="assets/js/peta-maplibre.js?v=20261216"></script>
+  <script src="assets/js/wisatara.js?v=20261216"></script>
 </body>
 </html>
